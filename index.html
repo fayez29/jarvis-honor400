@@ -62,7 +62,7 @@ function add(who,msg){history.push({who,msg});save();render();}
 function render(){const box=$('chat');box.innerHTML='';history.slice(-40).forEach(x=>{const d=document.createElement('div');d.className='msg '+(x.who==='Tú'?'user':'bot');d.textContent=(x.who==='Tú'?'TÚ':'JARVIS')+': '+x.msg;box.appendChild(d)});box.scrollTop=box.scrollHeight;}
 function status(s){$('status').textContent=s;$('orb').style.filter=s==='ESCUCHANDO'?'drop-shadow(0 0 15px #37dfff)':'';}
 function speak(msg){$('hint').textContent=msg;if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(msg);u.lang='es-MX';u.rate=.94;u.pitch=.82;let vs=speechSynthesis.getVoices();let v=vs.find(v=>v.lang.toLowerCase().startsWith('es-mx'))||vs.find(v=>v.lang.toLowerCase().startsWith('es'));if(v)u.voice=v;speechSynthesis.speak(u);}add('Jarvis',msg);}
-function open(url,label){speak('Abriendo '+label+'.');setTimeout(()=>window.open(url,'_blank'),400);}
+$('chatgpt').onclick=()=>{window.location.href='https://chatgpt.com/';};
 function answer(raw){const t=raw.trim(),q=t.toLowerCase();if(!t)return;add('Tú',t);
 if(q.includes('hola jarvis')||q==='jarvis'||q.includes('oye jarvis')){awake=true;speak('A sus órdenes. Sistemas en línea.');return;}
 if(q.includes('descansa')||q.includes('adiós')){awake=false;speak('Quedo en espera.');return;}
