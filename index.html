@@ -37,7 +37,7 @@ footer{text-align:center;color:#66849d;font-size:10px;line-height:1.5;padding:14
 <body><main>
 <header><div><div class="brand">J.A.R.V.I.S.</div><div class="sub">PERSONAL ASSISTANT • VERSION 2.0</div></div><div class="status" id="status">IDLE</div></header>
 <div class="orb-wrap" id="orb"><div class="ring"></div><div class="core"><span>J</span></div></div>
-<div id="hint">Tap “Start Voice” and say “Hey Jarvis.” You can also type below.</div>
+<div id="hint">Tap “Start Voice” and speak in Arabic. You can also type below.</div>
 <div class="row"><button class="primary" id="listen">🎙 START VOICE</button><button id="pause">■ PAUSE</button></div>
 <section class="panel"><div class="pt">CHAT &amp; LOCAL MEMORY</div><div id="chat" aria-live="polite"></div>
 <div class="inputrow"><input id="entry" placeholder="Type a message..." autocomplete="off"><button id="send">Send</button></div>
@@ -49,7 +49,7 @@ footer{text-align:center;color:#66849d;font-size:10px;line-height:1.5;padding:14
 <button data-cmd="What time is it?">🕒 Time</button><button data-cmd="What's the date?">📅 Date</button>
 <button data-cmd="Open YouTube">▶ YouTube</button><button data-cmd="Open Spotify">♫ Spotify</button>
 <button data-cmd="Open WhatsApp">✉ WhatsApp</button><button data-cmd="Help">❔ Help</button>
-</div><div class="small" style="margin-top:9px">You can also say “remember that ...”, “what do you remember?”, “forget my memories”, or “search for ...”.</div></section>
+</div><div class="small" style="margin-top:9px">Voice commands: “افتكري إن ...”, “فاكرة إيه؟”, “امسحي ذكرياتي”, or “دوري على ...”.</div></section>
 <footer>Free prototype. Voice features depend on your browser and installed voices. Always-on hands-free mode is not available.</footer>
 </main>
 <script>
@@ -61,28 +61,28 @@ function save(){localStorage.setItem(KEY,JSON.stringify(memory));localStorage.se
 function add(who,msg){history.push({who,msg});save();render();}
 function render(){const box=$('chat');box.innerHTML='';history.slice(-40).forEach(x=>{const d=document.createElement('div');d.className='msg '+(x.who==='You'?'user':'bot');d.textContent=(x.who==='You'?'YOU':'JARVIS')+': '+x.msg;box.appendChild(d)});box.scrollTop=box.scrollHeight;}
 function status(s){$('status').textContent=s;$('orb').style.filter=s==='LISTENING'?'drop-shadow(0 0 15px #37dfff)':'';}
-function speak(msg){$('hint').textContent=msg;if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(msg);u.lang='en-US';u.rate=.94;u.pitch=.82;let vs=speechSynthesis.getVoices();let v=vs.find(v=>v.lang.toLowerCase().startsWith('en-us'))||vs.find(v=>v.lang.toLowerCase().startsWith('en'));if(v)u.voice=v;speechSynthesis.speak(u);}add('Jarvis',msg);}
-function open(url,label){speak('Opening '+label+'.');setTimeout(()=>window.open(url,'_blank'),400);}
+function speak(msg){$('hint').textContent=msg;if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(msg);u.lang='ar-EG';u.rate=.94;u.pitch=1.12;let vs=speechSynthesis.getVoices();let v=vs.find(v=>v.lang.toLowerCase().startsWith('ar')&&/female|woman|feminine|أنثى|مؤنث/i.test(v.name))||vs.find(v=>v.lang.toLowerCase().startsWith('ar-eg'))||vs.find(v=>v.lang.toLowerCase().startsWith('ar'));if(v)u.voice=v;speechSynthesis.speak(u);}add('Jarvis',msg);}
+function open(url,label){speak('بفتح '+label+' دلوقتي.');setTimeout(()=>window.open(url,'_blank'),400);}
 function answer(raw){const t=raw.trim(),q=t.toLowerCase();if(!t)return;add('You',t);
-if(q.includes('hey jarvis')||q.includes('hello jarvis')||q==='jarvis'||q.includes('ok jarvis')){awake=true;speak('At your service. Systems online.');return;}
-if(q.includes('go to sleep')||q.includes('goodbye')||q.includes('bye jarvis')){awake=false;speak('Standing by.');return;}
-if(q.includes('what do you remember')||q.includes('what can you remember')){speak(memory.length?'I remember: '+memory.join('. '):'I have no saved memories yet. Say “remember that” followed by something you want me to save.');return;}
-if(q.startsWith('remember that ')){const item=t.substring(14).trim();if(item){memory.push(item);save();speak('Got it. I’ll save that memory in this browser.');}return;}
-if(q.includes('forget my memories')||q.includes('delete my memories')){memory=[];save();speak('I deleted the memories saved in this browser.');return;}
-if(q.includes('time')){speak('It is '+new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit'}).format(new Date())+'.');return;}
-if(q.includes('date')||q.includes('what day')){speak('Today is '+new Intl.DateTimeFormat('en-US',{dateStyle:'full'}).format(new Date())+'.');return;}
-if(q.includes('youtube')){open('https://www.youtube.com/','YouTube');return;}
-if(q.includes('spotify')){open('https://open.spotify.com/','Spotify');return;}
-if(q.includes('whatsapp')){open('https://wa.me/','WhatsApp');return;}
-if(q.startsWith('search for ')){const term=t.slice(11);speak('Searching for '+term+'.');setTimeout(()=>window.open('https://www.google.com/search?q='+encodeURIComponent(term),'_blank'),350);return;}
-if(q.includes('help')||q.includes('what can you do')){speak('I can tell you the time and date, open YouTube, Spotify and WhatsApp, search the web, and save memories in this browser. For advanced AI answers, open ChatGPT using the button on this screen.');return;}
-speak('I can run basic commands and save memories. For an advanced AI answer, open ChatGPT using the button.');}
-function start(){if(!SR){speak('This browser does not support speech recognition. Try an updated version of Chrome.');return;}if(listening)return;rec=new SR();rec.lang='en-US';rec.continuous=true;rec.interimResults=false;
-rec.onstart=()=>{listening=true;status('LISTENING');$('hint').textContent='I’m listening. Say “Hey Jarvis” or a command.';};
+if(q.includes('hey jarvis')||q.includes('hello jarvis')||q==='jarvis'||q.includes('ok jarvis')||q.includes('يا جارفيس')||q.includes('يا جارفس')||q.includes('مرحبا جارفيس')||q.includes('أهلا جارفيس')){awake=true;speak('تحت أمرك. النظام شغال.');return;}
+if(q.includes('go to sleep')||q.includes('goodbye')||q.includes('bye jarvis')||q.includes('مع السلامة')||q.includes('إلى اللقاء')||q.includes('تصبح على خير')){awake=false;speak('أنا في وضع الاستعداد.');return;}
+if(q.includes('what do you remember')||q.includes('what can you remember')||q.includes('ماذا تتذكر')||q.includes('فاكر ايه')||q.includes('فاكر إيه')||q.includes('فاكرة إيه')||q.includes('فاكرة ايه')){speak(memory.length?'أنا فاكرة: '+memory.join('. '):'لسه ماعنديش ذكريات محفوظة. قولي: افتكري إن، وبعدها الحاجة اللي عايزاني أحفظها.');return;}
+const rememberPrefixes=['remember that ','تذكر أن ','تذكر ان ','احفظ أن ','احفظ ان ','افتكر إن ','افتكر ان ','افتكري إن ','افتكري ان '];const rememberPrefix=rememberPrefixes.find(p=>q.startsWith(p.toLowerCase()));if(rememberPrefix){const item=t.slice(rememberPrefix.length).trim();if(item){memory.push(item);save();speak('تمام، هاحفظ المعلومة دي في المتصفح ده.');}return;}
+if(q.includes('forget my memories')||q.includes('delete my memories')||q.includes('انس ذكرياتي')||q.includes('امسح ذكرياتي')||q.includes('امسحي ذكرياتي')||q.includes('احذف ذكرياتي')){memory=[];save();speak('مسحت الذكريات المحفوظة في المتصفح ده.');return;}
+if(q.includes('time')||q.includes('الوقت')||q.includes('الساعة')){speak('الساعة دلوقتي '+new Intl.DateTimeFormat('ar-EG',{hour:'numeric',minute:'2-digit'}).format(new Date())+'.');return;}
+if(q.includes('date')||q.includes('what day')||q.includes('التاريخ')||q.includes('النهارده')||q.includes('اليوم')){speak('النهارده '+new Intl.DateTimeFormat('ar-EG',{dateStyle:'full'}).format(new Date())+'.');return;}
+if(q.includes('youtube')||q.includes('يوتيوب')){open('https://www.youtube.com/','يوتيوب');return;}
+if(q.includes('spotify')||q.includes('سبوتيفاي')){open('https://open.spotify.com/','سبوتيفاي');return;}
+if(q.includes('whatsapp')||q.includes('واتساب')){open('https://wa.me/','واتساب');return;}
+const searchPrefixes=['search for ','ابحث عن ','ابحث ','دور على ','دوري على ','دورلي على '];const searchPrefix=searchPrefixes.find(p=>q.startsWith(p));if(searchPrefix){const term=t.slice(searchPrefix.length);speak('بدور على '+term+'.');setTimeout(()=>window.open('https://www.google.com/search?q='+encodeURIComponent(term),'_blank'),350);return;}
+if(q.includes('help')||q.includes('what can you do')||q.includes('مساعدة')||q.includes('ماذا تستطيع أن تفعل')||q.includes('ماذا يمكنك أن تفعل')||q.includes('تقدر تعمل ايه')){speak('أقدر أقولك الساعة والتاريخ، وأفتح يوتيوب وسبوتيفاي وواتساب، وأدور على حاجات على الإنترنت، وأحفظ ذكريات في المتصفح ده. للإجابات المتقدمة بالذكاء الاصطناعي، افتحي ChatGPT من الزر اللي على الشاشة.');return;}
+speak('أقدر أنفذ أوامر بسيطة وأحفظ ذكريات. لو عايزة إجابة متقدمة بالذكاء الاصطناعي، افتحي ChatGPT من الزر.');}
+function start(){if(!SR){speak('هذا المتصفح لا يدعم التعرّف على الكلام. جرّب تحديث متصفح Chrome.');return;}if(listening)return;rec=new SR();rec.lang='ar-EG';rec.continuous=true;rec.interimResults=false;
+rec.onstart=()=>{listening=true;status('LISTENING');$('hint').textContent='I’m listening. Speak in Arabic or use a command.';};
 rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)answer(e.results[i][0].transcript);};
-rec.onerror=e=>{if(e.error==='not-allowed'){speak('I need permission to use the microphone.');stop();}else $('hint').textContent='Voice error: '+e.error+'.';};
+rec.onerror=e=>{if(e.error==='not-allowed'){speak('أحتاج إلى إذن لاستخدام الميكروفون.');stop();}else $('hint').textContent='Voice error: '+e.error+'.';};
 rec.onend=()=>{listening=false;status('IDLE');};
-try{rec.start();}catch(e){speak('I could not start the microphone. Please try again.');}}
+try{rec.start();}catch(e){speak('لم أتمكن من تشغيل الميكروفون. حاول مرة أخرى.');}}
 function stop(){listening=false;awake=false;if(rec)try{rec.stop()}catch(e){}status('IDLE');$('hint').textContent='Voice paused.';}
 $('listen').onclick=start;$('pause').onclick=stop;
 $('send').onclick=()=>{answer($('entry').value);$('entry').value='';};
