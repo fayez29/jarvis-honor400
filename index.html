@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#050b18"><link rel="manifest" href="manifest.webmanifest">
@@ -35,60 +35,60 @@ a{color:#74dcff}
 footer{text-align:center;color:#66849d;font-size:10px;line-height:1.5;padding:14px 5px}
 </style></head>
 <body><main>
-<header><div><div class="brand">J.A.R.V.I.S.</div><div class="sub">PERSONAL ASSISTANT • VERSION 2.0</div></div><div class="status" id="status">EN ESPERA</div></header>
+<header><div><div class="brand">J.A.R.V.I.S.</div><div class="sub">PERSONAL ASSISTANT • VERSION 2.0</div></div><div class="status" id="status">IDLE</div></header>
 <div class="orb-wrap" id="orb"><div class="ring"></div><div class="core"><span>J</span></div></div>
-<div id="hint">Pulsa «Iniciar voz» y di «Hola, Jarvis». También puedes escribir abajo.</div>
-<div class="row"><button class="primary" id="listen">🎙 INICIAR VOZ</button><button id="pause">■ PAUSAR</button></div>
-<section class="panel"><div class="pt">CONVERSACIÓN Y MEMORIA LOCAL</div><div id="chat" aria-live="polite"></div>
-<div class="inputrow"><input id="entry" placeholder="Escribe un mensaje..." autocomplete="off"><button id="send">Enviar</button></div>
-<div class="small" style="margin-top:8px">El historial y los recuerdos se guardan solamente en este navegador. No introduzcas contraseñas ni datos privados.</div></section>
-<section class="panel"><div class="pt">ACCESO A INTELIGENCIA ARTIFICIAL</div>
-<div class="small">Para preguntas que requieran IA avanzada, puedes abrir ChatGPT por separado. JARVIS no lee esa conversación ni recibe automáticamente sus respuestas.</div>
-<button class="primary" style="width:100%;margin-top:10px" id="chatgpt">Abrir ChatGPT ↗</button></section>
-<section class="panel"><div class="pt">COMANDOS DISPONIBLES</div><div class="grid">
-<button data-cmd="¿Qué hora es?">🕒 Hora</button><button data-cmd="¿Qué fecha es?">📅 Fecha</button>
-<button data-cmd="Abre YouTube">▶ YouTube</button><button data-cmd="Abre Spotify">♫ Spotify</button>
-<button data-cmd="Abre WhatsApp">✉ WhatsApp</button><button data-cmd="Ayuda">❔ Ayuda</button>
-</div><div class="small" style="margin-top:9px">También: «recuerda que ...», «¿qué recuerdas?» y «borra mis recuerdos».</div></section>
-<footer>Prototipo gratuito. La voz depende del navegador y de las voces instaladas. El modo manos libres permanente no está disponible en esta versión.</footer>
+<div id="hint">Tap “Start Voice” and say “Hey Jarvis.” You can also type below.</div>
+<div class="row"><button class="primary" id="listen">🎙 START VOICE</button><button id="pause">■ PAUSE</button></div>
+<section class="panel"><div class="pt">CHAT &amp; LOCAL MEMORY</div><div id="chat" aria-live="polite"></div>
+<div class="inputrow"><input id="entry" placeholder="Type a message..." autocomplete="off"><button id="send">Send</button></div>
+<div class="small" style="margin-top:8px">Chat history and memories are saved in this browser. Voice recognition may use your browser’s speech service. Don’t enter passwords or private information.</div></section>
+<section class="panel"><div class="pt">AI ACCESS</div>
+<div class="small">For advanced AI questions, you can open ChatGPT separately. JARVIS cannot read that conversation or receive its replies automatically.</div>
+<button class="primary" style="width:100%;margin-top:10px" id="chatgpt">Open ChatGPT ↗</button></section>
+<section class="panel"><div class="pt">AVAILABLE COMMANDS</div><div class="grid">
+<button data-cmd="What time is it?">🕒 Time</button><button data-cmd="What's the date?">📅 Date</button>
+<button data-cmd="Open YouTube">▶ YouTube</button><button data-cmd="Open Spotify">♫ Spotify</button>
+<button data-cmd="Open WhatsApp">✉ WhatsApp</button><button data-cmd="Help">❔ Help</button>
+</div><div class="small" style="margin-top:9px">You can also say “remember that ...”, “what do you remember?”, “forget my memories”, or “search for ...”.</div></section>
+<footer>Free prototype. Voice features depend on your browser and installed voices. Always-on hands-free mode is not available.</footer>
 </main>
 <script>
 const $=id=>document.getElementById(id), KEY='jarvis_v2_memory', CHAT='jarvis_v2_chat';
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null, listening=false, awake=false;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,listening=false,awake=false;
 let memory=JSON.parse(localStorage.getItem(KEY)||'[]');
 let history=JSON.parse(localStorage.getItem(CHAT)||'[]');
 function save(){localStorage.setItem(KEY,JSON.stringify(memory));localStorage.setItem(CHAT,JSON.stringify(history.slice(-60)));}
 function add(who,msg){history.push({who,msg});save();render();}
-function render(){const box=$('chat');box.innerHTML='';history.slice(-40).forEach(x=>{const d=document.createElement('div');d.className='msg '+(x.who==='Tú'?'user':'bot');d.textContent=(x.who==='Tú'?'TÚ':'JARVIS')+': '+x.msg;box.appendChild(d)});box.scrollTop=box.scrollHeight;}
-function status(s){$('status').textContent=s;$('orb').style.filter=s==='ESCUCHANDO'?'drop-shadow(0 0 15px #37dfff)':'';}
-function speak(msg){$('hint').textContent=msg;if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(msg);u.lang='es-MX';u.rate=.94;u.pitch=.82;let vs=speechSynthesis.getVoices();let v=vs.find(v=>v.lang.toLowerCase().startsWith('es-mx'))||vs.find(v=>v.lang.toLowerCase().startsWith('es'));if(v)u.voice=v;speechSynthesis.speak(u);}add('Jarvis',msg);}
-$('chatgpt').onclick=()=>{window.location.href='https://chatgpt.com/';};
-function answer(raw){const t=raw.trim(),q=t.toLowerCase();if(!t)return;add('Tú',t);
-if(q.includes('hola jarvis')||q==='jarvis'||q.includes('oye jarvis')){awake=true;speak('A sus órdenes. Sistemas en línea.');return;}
-if(q.includes('descansa')||q.includes('adiós')){awake=false;speak('Quedo en espera.');return;}
-if(q.includes('qué recuerdas')||q.includes('que recuerdas')){speak(memory.length?'Recuerdo lo siguiente: '+memory.join('. '):'Todavía no tengo recuerdos guardados. Puedes decir: recuerda que, seguido de algo que quieras guardar.');return;}
-if(q.startsWith('recuerda que ')){const item=t.substring(13).trim();if(item){memory.push(item);save();speak('De acuerdo. Guardaré ese recuerdo en este teléfono.');}return;}
-if(q.includes('borra mis recuerdos')){memory=[];save();speak('He borrado los recuerdos guardados en este navegador.');return;}
-if(q.includes('hora')){speak('Son las '+new Intl.DateTimeFormat('es-MX',{hour:'numeric',minute:'2-digit'}).format(new Date())+'.');return;}
-if(q.includes('fecha')||q.includes('qué día')||q.includes('que dia')){speak('Hoy es '+new Intl.DateTimeFormat('es-MX',{dateStyle:'full'}).format(new Date())+'.');return;}
+function render(){const box=$('chat');box.innerHTML='';history.slice(-40).forEach(x=>{const d=document.createElement('div');d.className='msg '+(x.who==='You'?'user':'bot');d.textContent=(x.who==='You'?'YOU':'JARVIS')+': '+x.msg;box.appendChild(d)});box.scrollTop=box.scrollHeight;}
+function status(s){$('status').textContent=s;$('orb').style.filter=s==='LISTENING'?'drop-shadow(0 0 15px #37dfff)':'';}
+function speak(msg){$('hint').textContent=msg;if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(msg);u.lang='en-US';u.rate=.94;u.pitch=.82;let vs=speechSynthesis.getVoices();let v=vs.find(v=>v.lang.toLowerCase().startsWith('en-us'))||vs.find(v=>v.lang.toLowerCase().startsWith('en'));if(v)u.voice=v;speechSynthesis.speak(u);}add('Jarvis',msg);}
+function open(url,label){speak('Opening '+label+'.');setTimeout(()=>window.open(url,'_blank'),400);}
+function answer(raw){const t=raw.trim(),q=t.toLowerCase();if(!t)return;add('You',t);
+if(q.includes('hey jarvis')||q.includes('hello jarvis')||q==='jarvis'||q.includes('ok jarvis')){awake=true;speak('At your service. Systems online.');return;}
+if(q.includes('go to sleep')||q.includes('goodbye')||q.includes('bye jarvis')){awake=false;speak('Standing by.');return;}
+if(q.includes('what do you remember')||q.includes('what can you remember')){speak(memory.length?'I remember: '+memory.join('. '):'I have no saved memories yet. Say “remember that” followed by something you want me to save.');return;}
+if(q.startsWith('remember that ')){const item=t.substring(14).trim();if(item){memory.push(item);save();speak('Got it. I’ll save that memory in this browser.');}return;}
+if(q.includes('forget my memories')||q.includes('delete my memories')){memory=[];save();speak('I deleted the memories saved in this browser.');return;}
+if(q.includes('time')){speak('It is '+new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit'}).format(new Date())+'.');return;}
+if(q.includes('date')||q.includes('what day')){speak('Today is '+new Intl.DateTimeFormat('en-US',{dateStyle:'full'}).format(new Date())+'.');return;}
 if(q.includes('youtube')){open('https://www.youtube.com/','YouTube');return;}
 if(q.includes('spotify')){open('https://open.spotify.com/','Spotify');return;}
 if(q.includes('whatsapp')){open('https://wa.me/','WhatsApp');return;}
-if(q.startsWith('busca ')){const term=t.slice(6);speak('Buscando '+term+'.');setTimeout(()=>window.open('https://www.google.com/search?q='+encodeURIComponent(term),'_blank'),350);return;}
-if(q.includes('ayuda')||q.includes('qué puedes hacer')||q.includes('que puedes hacer')){speak('Puedo decirte la hora y la fecha, abrir YouTube, Spotify y WhatsApp, buscar en internet y guardar recuerdos en este teléfono. Para conversar con inteligencia artificial avanzada, abre ChatGPT desde el botón de esta pantalla.');return;}
-speak('Puedo ejecutar comandos básicos y guardar recuerdos. Para una respuesta de inteligencia artificial avanzada, abre ChatGPT con el botón de acceso.');}
-function start(){if(!SR){speak('Este navegador no admite reconocimiento de voz. Prueba Chrome actualizado.');return;}if(listening)return;rec=new SR();rec.lang='es-MX';rec.continuous=true;rec.interimResults=false;
-rec.onstart=()=>{listening=true;status('ESCUCHANDO');$('hint').textContent='Te escucho. Di «Hola, Jarvis» o un comando.';};
+if(q.startsWith('search for ')){const term=t.slice(11);speak('Searching for '+term+'.');setTimeout(()=>window.open('https://www.google.com/search?q='+encodeURIComponent(term),'_blank'),350);return;}
+if(q.includes('help')||q.includes('what can you do')){speak('I can tell you the time and date, open YouTube, Spotify and WhatsApp, search the web, and save memories in this browser. For advanced AI answers, open ChatGPT using the button on this screen.');return;}
+speak('I can run basic commands and save memories. For an advanced AI answer, open ChatGPT using the button.');}
+function start(){if(!SR){speak('This browser does not support speech recognition. Try an updated version of Chrome.');return;}if(listening)return;rec=new SR();rec.lang='en-US';rec.continuous=true;rec.interimResults=false;
+rec.onstart=()=>{listening=true;status('LISTENING');$('hint').textContent='I’m listening. Say “Hey Jarvis” or a command.';};
 rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)answer(e.results[i][0].transcript);};
-rec.onerror=e=>{if(e.error==='not-allowed'){speak('Necesito permiso para usar el micrófono.');stop();}else $('hint').textContent='Problema de voz: '+e.error+'.';};
-rec.onend=()=>{listening=false;status('EN ESPERA');};
-try{rec.start();}catch(e){speak('No pude iniciar el micrófono. Inténtalo otra vez.');}}
-function stop(){listening=false;awake=false;if(rec)try{rec.stop()}catch(e){}status('EN ESPERA');$('hint').textContent='Voz pausada.';}
+rec.onerror=e=>{if(e.error==='not-allowed'){speak('I need permission to use the microphone.');stop();}else $('hint').textContent='Voice error: '+e.error+'.';};
+rec.onend=()=>{listening=false;status('IDLE');};
+try{rec.start();}catch(e){speak('I could not start the microphone. Please try again.');}}
+function stop(){listening=false;awake=false;if(rec)try{rec.stop()}catch(e){}status('IDLE');$('hint').textContent='Voice paused.';}
 $('listen').onclick=start;$('pause').onclick=stop;
 $('send').onclick=()=>{answer($('entry').value);$('entry').value='';};
 $('entry').addEventListener('keydown',e=>{if(e.key==='Enter')$('send').click();});
 $('chatgpt').onclick=()=>window.open('https://chatgpt.com/','_blank');
 document.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=()=>answer(b.dataset.cmd));
-if(!history.length)add('Jarvis','Versión 2.0 lista. Di «Hola, Jarvis» para comenzar.');else render();
-if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+if(!history.length)add('Jarvis','Version 2.0 is ready. Say “Hey Jarvis” to get started.');else render();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>

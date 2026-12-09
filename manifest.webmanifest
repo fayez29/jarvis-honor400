@@ -5,5 +5,5 @@
   "display": "standalone",
   "background_color": "#050b18",
   "theme_color": "#050b18",
-  "description": "Asistente personal de voz con memoria local"
+  "description": "English voice assistant prototype with local browser memory"
 }
