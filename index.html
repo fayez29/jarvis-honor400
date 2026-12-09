@@ -89,6 +89,6 @@ $('send').onclick=()=>{answer($('entry').value);$('entry').value='';};
 $('entry').addEventListener('keydown',e=>{if(e.key==='Enter')$('send').click();});
 $('chatgpt').onclick=()=>window.open('https://chatgpt.com/','_blank');
 document.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=()=>answer(b.dataset.cmd));
-if(!history.length)add('Jarvis','Version 2.0 is ready. Say “Hey Jarvis” to get started.');else render();
+if(!history.length)add('Jarvis','Version 2.0 is ready. Tap Start Voice and say “يا جارفيس” to get started.');else render();
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>
